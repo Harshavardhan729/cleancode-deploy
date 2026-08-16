@@ -1,3 +1,5 @@
+import { AutoFixSeverity } from './AutoFixSeverity';
+
 export interface PreviewReport {
 
     file: string;
@@ -5,6 +7,8 @@ export interface PreviewReport {
     extension: string;
 
     language: string;
+
+    riskLevel: AutoFixSeverity;
 
     proposedFixes: number;
 

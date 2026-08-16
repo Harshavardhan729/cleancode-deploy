@@ -200,7 +200,30 @@ export class AutoFixWorkspaceCommand {
                                             file.fsPath
                                         );
 
+                                    let fileRiskLevel =
+                                        AutoFixSeverity.Safe;
+
+                                    if (
+                                        result.severityBreakdown.has(
+                                            AutoFixSeverity.Risky
+                                        )
+                                    ) {
+
+                                        fileRiskLevel =
+                                            AutoFixSeverity.Risky;
+
+                                    } else if (
+                                        result.severityBreakdown.has(
+                                            AutoFixSeverity.Review
+                                        )
+                                    ) {
+
+                                        fileRiskLevel =
+                                            AutoFixSeverity.Review;
+                                    }
+
                                     previewReport.push({
+
                                         file: result.file,
 
                                         extension:
@@ -211,6 +234,9 @@ export class AutoFixWorkspaceCommand {
 
                                         language:
                                             detectedLanguage.language,
+
+                                        riskLevel:
+                                            fileRiskLevel,
 
                                         proposedFixes:
                                             result.appliedFixes,
@@ -338,6 +364,39 @@ export class AutoFixWorkspaceCommand {
                                     ? AutoFixSeverity.Safe
                                     : 'None';
 
+                    /*
+                     * Step 47.35
+                     * Calculate percentage distribution
+                     * for individual fixes.
+                     */
+
+                    const safeFixPercentage =
+                        totalFixes > 0
+                            ? (
+                                safeFixes /
+                                totalFixes *
+                                100
+                            ).toFixed(1)
+                            : '0.0';
+
+                    const reviewFixPercentage =
+                        totalFixes > 0
+                            ? (
+                                reviewFixes /
+                                totalFixes *
+                                100
+                            ).toFixed(1)
+                            : '0.0';
+
+                    const riskyFixPercentage =
+                        totalFixes > 0
+                            ? (
+                                riskyFixes /
+                                totalFixes *
+                                100
+                            ).toFixed(1)
+                            : '0.0';
+
                     Logger.info(
                         '=============================='
                     );
@@ -396,15 +455,22 @@ export class AutoFixWorkspaceCommand {
                         );
 
                         Logger.info(
-                            `Safe Fixes: ${safeFixes}`
+                            `Total Proposed Fixes: ${totalFixes}`
                         );
 
                         Logger.info(
-                            `Review Fixes: ${reviewFixes}`
+                            `Safe Fixes: ${safeFixes
+                            } (${safeFixPercentage}%)`
                         );
 
                         Logger.info(
-                            `Risky Fixes: ${riskyFixes}`
+                            `Review Fixes: ${reviewFixes
+                            } (${reviewFixPercentage}%)`
+                        );
+
+                        Logger.info(
+                            `Risky Fixes: ${riskyFixes
+                            } (${riskyFixPercentage}%)`
                         );
 
                         Logger.info(
@@ -611,6 +677,7 @@ export class AutoFixWorkspaceCommand {
                                 .join('\n');
 
                         const details = [
+
                             `Auto Fix Profile: ${activeProfile}`,
 
                             `Maximum Severity: ${maximumSeverity
@@ -629,12 +696,18 @@ export class AutoFixWorkspaceCommand {
                             'Risk Summary',
                             '------------',
 
-                            `Safe Fixes: ${safeFixes}`,
+                            `Total Fixes: ${totalFixes}`,
+
+                            '',
+
+                            `Safe Fixes: ${safeFixes
+                            } (${safeFixPercentage}%)`,
 
                             `Review Fixes: ${reviewFixes
-                            }`,
+                            } (${reviewFixPercentage}%)`,
 
-                            `Risky Fixes: ${riskyFixes}`,
+                            `Risky Fixes: ${riskyFixes
+                            } (${riskyFixPercentage}%)`,
 
                             `Overall Risk Level: ${overallRiskLevel
                             }`,
@@ -666,6 +739,7 @@ export class AutoFixWorkspaceCommand {
 
                             severityDetails ||
                             'No severities recorded.'
+
                         ].join('\n');
 
                         await vscode.window.showInformationMessage(
@@ -681,29 +755,99 @@ export class AutoFixWorkspaceCommand {
                         previewReport.length > 0
                     ) {
 
-                        const previewDetails = [
-                            'Preview Report',
-                            '==============',
+                        const riskOrder: Record<
+                            AutoFixSeverity,
+                            number
+                        > = {
+                            [AutoFixSeverity.Risky]: 1,
+                            [AutoFixSeverity.Review]: 2,
+                            [AutoFixSeverity.Safe]: 3
+                        };
 
-                            '',
+                        const sortedPreviewReport =
+                            [...previewReport].sort(
+                                (a, b) => {
 
-                            'Risk Summary',
-                            '------------',
+                                    const riskDifference =
+                                        riskOrder[a.riskLevel] -
+                                        riskOrder[b.riskLevel];
 
-                            `Safe Fixes: ${safeFixes}`,
+                                    if (
+                                        riskDifference !== 0
+                                    ) {
+                                        return riskDifference;
+                                    }
 
-                            `Review Fixes: ${reviewFixes
-                            }`,
+                                    return (
+                                        b.proposedFixes -
+                                        a.proposedFixes
+                                    );
+                                }
+                            );
 
-                            `Risky Fixes: ${riskyFixes}`,
+                        const riskyReports =
+                            sortedPreviewReport.filter(
+                                report =>
+                                    report.riskLevel ===
+                                    AutoFixSeverity.Risky
+                            );
 
-                            `Overall Risk Level: ${overallRiskLevel
-                            }`,
+                        const reviewReports =
+                            sortedPreviewReport.filter(
+                                report =>
+                                    report.riskLevel ===
+                                    AutoFixSeverity.Review
+                            );
 
-                            '',
+                        const safeReports =
+                            sortedPreviewReport.filter(
+                                report =>
+                                    report.riskLevel ===
+                                    AutoFixSeverity.Safe
+                            );
 
-                            ...previewReport.map(
-                                report => [
+                        const totalPreviewFiles =
+                            previewReport.length;
+
+                        /*
+                         * Step 47.34
+                         * File percentage distribution.
+                         */
+
+                        const riskyPercentage =
+                            totalPreviewFiles > 0
+                                ? (
+                                    riskyReports.length /
+                                    totalPreviewFiles *
+                                    100
+                                ).toFixed(1)
+                                : '0.0';
+
+                        const reviewPercentage =
+                            totalPreviewFiles > 0
+                                ? (
+                                    reviewReports.length /
+                                    totalPreviewFiles *
+                                    100
+                                ).toFixed(1)
+                                : '0.0';
+
+                        const safePercentage =
+                            totalPreviewFiles > 0
+                                ? (
+                                    safeReports.length /
+                                    totalPreviewFiles *
+                                    100
+                                ).toFixed(1)
+                                : '0.0';
+
+                        const formatReport =
+                            (
+                                report: PreviewReport
+                            ): string => {
+
+                                return [
+
                                     `File: ${report.file}`,
 
                                     `Extension: ${report.extension
@@ -712,11 +856,13 @@ export class AutoFixWorkspaceCommand {
                                     `Language: ${report.language
                                     }`,
 
+                                    `Risk Level: ${report.riskLevel
+                                    }`,
+
                                     `Proposed Fixes: ${report.proposedFixes
                                     }`,
 
-                                    `Estimated Lines Changed: ${report
-                                        .estimatedLinesChanged
+                                    `Estimated Lines Changed: ${report.estimatedLinesChanged
                                     }`,
 
                                     `Categories: ${report.categories.length > 0
@@ -741,8 +887,92 @@ export class AutoFixWorkspaceCommand {
                                     }`,
 
                                     ''
-                                ].join('\n')
-                            )
+
+                                ].join('\n');
+                            };
+
+                        const previewDetails = [
+
+                            'Preview Report',
+                            '==============',
+
+                            '',
+
+                            'Risk Summary',
+                            '------------',
+
+                            `Total Files With Proposed Changes: ${totalPreviewFiles
+                            }`,
+
+                            '',
+
+                            `Risky Files: ${riskyReports.length
+                            } (${riskyPercentage}%)`,
+
+                            `Review Files: ${reviewReports.length
+                            } (${reviewPercentage}%)`,
+
+                            `Safe Files: ${safeReports.length
+                            } (${safePercentage}%)`,
+
+                            '',
+
+                            `Total Proposed Fixes: ${totalFixes
+                            }`,
+
+                            '',
+
+                            `Safe Fixes: ${safeFixes
+                            } (${safeFixPercentage}%)`,
+
+                            `Review Fixes: ${reviewFixes
+                            } (${reviewFixPercentage}%)`,
+
+                            `Risky Fixes: ${riskyFixes
+                            } (${riskyFixPercentage}%)`,
+
+                            `Overall Risk Level: ${overallRiskLevel
+                            }`,
+
+                            '',
+
+                            `Risky Files (${riskyReports.length
+                            } | ${riskyPercentage}%)`,
+
+                            '===========',
+
+                            riskyReports.length > 0
+                                ? riskyReports
+                                    .map(formatReport)
+                                    .join('\n')
+                                : 'No risky files.',
+
+                            '',
+
+                            `Review Files (${reviewReports.length
+                            } | ${reviewPercentage}%)`,
+
+                            '============',
+
+                            reviewReports.length > 0
+                                ? reviewReports
+                                    .map(formatReport)
+                                    .join('\n')
+                                : 'No review files.',
+
+                            '',
+
+                            `Safe Files (${safeReports.length
+                            } | ${safePercentage}%)`,
+
+                            '==========',
+
+                            safeReports.length > 0
+                                ? safeReports
+                                    .map(formatReport)
+                                    .join('\n')
+                                : 'No safe files.'
+
                         ].join('\n');
 
                         await vscode.window.showInformationMessage(
