@@ -48,6 +48,12 @@ export class DiagnosticService {
 
     }
 
+    public static clear(): void {
+
+        this.collection.clear();
+
+    }
+
     private static convertSeverity(
 
         severity: IssueSeverity

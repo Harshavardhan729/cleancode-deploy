@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { IssueExplorerService } from '../services/IssueExplorerService';
+import { DiagnosticService } from '../services/DiagnosticService';
 
 export class ClearIssuesCommand {
 
@@ -15,6 +16,7 @@ export class ClearIssuesCommand {
             () => {
 
                 IssueExplorerService.clear();
+                DiagnosticService.clear();
 
                 vscode.window.showInformationMessage(
                     'CleanCode Deploy issues cleared.'

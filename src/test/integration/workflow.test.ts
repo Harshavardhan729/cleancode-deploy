@@ -167,6 +167,32 @@ suite('End-to-End Workflow Test Suite', () => {
 
 	});
 
+	test('clearing issues also clears the published diagnostics, not just the tree view', async function () {
+
+		this.timeout(30000);
+
+		// Regression guard: ClearIssuesCommand previously only cleared
+		// IssueExplorerService's tree view — the Problems panel and inline
+		// editor squiggles kept showing every previously-scanned issue.
+		await vscode.commands.executeCommand('cleancode-deploy.scanWorkspace');
+
+		const jsUri = vscode.Uri.joinPath(workspaceFolder!.uri, 'dirty.js');
+
+		assert.ok(
+			vscode.languages.getDiagnostics(jsUri).length > 0,
+			'expected the scan to have published diagnostics for dirty.js'
+		);
+
+		await vscode.commands.executeCommand('cleancode-deploy.clearIssues');
+
+		assert.strictEqual(
+			vscode.languages.getDiagnostics(jsUri).length,
+			0,
+			'expected clearIssues to remove the published diagnostics for dirty.js'
+		);
+
+	});
+
 	test('auto-fixing the workspace removes debug statements and backs up the originals', async function () {
 
 		this.timeout(30000);

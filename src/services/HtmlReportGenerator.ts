@@ -1,4 +1,5 @@
 import { HtmlReport } from '../models/HtmlReport';
+import { HtmlEscape } from '../utils/HtmlEscape';
 
 export class HtmlReportGenerator {
 
@@ -11,7 +12,7 @@ export class HtmlReportGenerator {
                 .map(
                     ([language, count]) =>
                         `<tr>
-                            <td>${language}</td>
+                            <td>${HtmlEscape.escape(language)}</td>
                             <td>${count}</td>
                         </tr>`
                 )
@@ -39,14 +40,14 @@ export class HtmlReportGenerator {
 
                     return `
                         <tr>
-                            <td>${issue.file}</td>
-                            <td>${issue.rule}</td>
+                            <td>${HtmlEscape.escape(issue.file)}</td>
+                            <td>${HtmlEscape.escape(issue.rule)}</td>
                             <td>
                                 <span class="badge ${badgeClass}">
-                                    ${issue.severity}
+                                    ${HtmlEscape.escape(issue.severity)}
                                 </span>
                             </td>
-                            <td>${issue.message}</td>
+                            <td>${HtmlEscape.escape(issue.message)}</td>
                             <td>${issue.line}</td>
                         </tr>
                     `;
@@ -77,7 +78,7 @@ export class HtmlReportGenerator {
                 .map(
                     ([rule, count]) =>
                         `<tr>
-                            <td>${rule}</td>
+                            <td>${HtmlEscape.escape(rule)}</td>
                             <td>${count}</td>
                         </tr>`
                 )
