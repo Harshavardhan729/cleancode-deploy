@@ -49,6 +49,8 @@ export abstract class TextPatternRule implements IRule {
     
     protected ignoreCommentLines = true;
 
+    protected commentPrefix = '//';
+
     public async analyze(
         document: vscode.TextDocument
     ): Promise<Issue[]> {
@@ -64,7 +66,7 @@ export abstract class TextPatternRule implements IRule {
             // Ignore comment lines only if the rule wants to
             if (
                 this.ignoreCommentLines &&
-                trimmed.startsWith('//')
+                trimmed.startsWith(this.commentPrefix)
             ) {
                 return;
             }
