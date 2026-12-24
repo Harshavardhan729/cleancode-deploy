@@ -1,71 +1,95 @@
-# cleancode-deploy README
+# CleanCode Deploy
 
-This is the README for your extension "cleancode-deploy". After writing up a brief description, we recommend including the following sections.
+Scan your workspace for leftover debug statements, commented-out code, and
+`TODO`/`FIXME` markers before you ship — then clean them up automatically,
+with backups you can roll back.
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+- **Workspace scan** — walks every supported file in the workspace, flags
+  issues, and lists them in a dedicated **Issue Explorer** view in the
+  Activity Bar, grouped by file.
+- **Auto Fix** — removes detected debug statements and stale comments in
+  place, guarded by a configurable profile (`Conservative` / `Balanced` /
+  `Aggressive`) so you control how aggressive the cleanup is.
+- **Backups** — before any file is modified, a copy is written to
+  `.cleancode-backups/` in your workspace so a fix can always be undone.
+- **HTML reports** — preview or export a shareable HTML report of everything
+  the scan found.
+- **Status bar health score** — a quick 0–100 signal for how clean the
+  workspace is, updated after every scan.
 
-For example if there is an image subfolder under your extension project workspace:
+### Detected issues
 
-\!\[feature X\]\(images/feature-x.png\)
+| Rule | What it flags |
+| --- | --- |
+| Debug statements | `console.log`, `print()`, `System.out.println`, `Console.WriteLine`, `fmt.Println`, `echo`, `alert()` |
+| `debugger` statements | JavaScript/TypeScript `debugger;` |
+| `TODO` comments | Left-behind TODO markers |
+| `FIXME` comments | Left-behind FIXME markers |
+| Commented-out code | Comment lines that look like disabled code rather than prose |
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+### Supported languages
 
-## Requirements
+Detection + auto-fix today: **JavaScript, TypeScript, Python, Java, C#, Go,
+PHP**. Auto-fix registries also exist for C/C++, HTML, CSS/SCSS, JSON, YAML,
+XML, SQL, and Markdown, covering formatting-style cleanups in those files.
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+## Commands
+
+All commands are available from the Command Palette (`Ctrl+Shift+P`) and
+most are also exposed as toolbar icons on the Issue Explorer view:
+
+| Command | Description |
+| --- | --- |
+| `CleanCode Deploy: Scan Workspace` | Scans the workspace and populates the Issue Explorer |
+| `CleanCode Deploy: Auto Fix Workspace` | Applies auto-fixes according to the active profile |
+| `CleanCode Deploy: Open Issue` | Jumps to an issue's location in the editor |
+| `CleanCode Deploy: Clear Issues` | Clears the Issue Explorer |
+| `CleanCode Deploy: List Rules` | Lists all available detection rules |
+| `CleanCode Deploy: Show Statistics` | Shows scan statistics (issue counts, health score) |
+| `CleanCode Deploy: Show Auto Fix Statistics` | Shows a breakdown of applied fixes by category/severity |
+| `CleanCode Deploy: Preview HTML Report` | Opens an HTML report of the last scan in a webview |
+| `CleanCode Deploy: Export HTML Report` | Saves the HTML report to disk |
+| `CleanCode Deploy: Open Backup Folder` | Opens the `.cleancode-backups` folder |
+| `CleanCode Deploy: Restore Backup` | Restores a file from its backup |
+| `CleanCode Deploy: Clear Backups` | Deletes all stored backups |
+| `CleanCode Deploy: Reload Configuration` | Re-reads settings without reloading the window |
 
 ## Extension Settings
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+| Setting | Default | Description |
+| --- | --- | --- |
+| `cleancodeDeploy.autoFix.enabled` | `true` | Enable/disable Auto Fix |
+| `cleancodeDeploy.autoFix.previewOnly` | `false` | Compute fixes without writing them to disk |
+| `cleancodeDeploy.autoFix.profile` | `Conservative` | `Conservative`, `Balanced`, or `Aggressive` — controls how risky a fix can be before it's applied |
+| `cleancodeDeploy.backup.enabled` | `true` | Write a backup before Auto Fix modifies a file |
+| `cleancodeDeploy.rules.consoleLog` | `true` | Detect debug-print statements (console.log, print, etc.) |
+| `cleancodeDeploy.rules.debugger` | `true` | Detect `debugger` statements |
+| `cleancodeDeploy.rules.alert` | `true` | Detect `alert()` statements |
+| `cleancodeDeploy.rules.todo` | `true` | Detect TODO comments |
+| `cleancodeDeploy.rules.fixme` | `true` | Detect FIXME comments |
+| `cleancodeDeploy.rules.commentedCode` | `true` | Detect commented-out code |
 
-For example:
+## How it works
 
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+1. **Scan** — `WorkspaceScannerService` walks the workspace (respecting your
+   exclude patterns), detects each file's language, and runs the matching
+   `IAnalyzer`'s rules against it via the `RuleEngine`.
+2. **Report** — issues are published as editor diagnostics and surfaced in
+   the Issue Explorer, with workspace-wide statistics and a health score.
+3. **Fix** — `AutoFixEngine` re-reads each file, removes lines matched by
+   the enabled `IAutoFixer`s for that language (filtered by the active
+   profile's severity ceiling), backs up the original, and writes the
+   result — unless preview-only mode is on.
 
 ## Known Issues
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+- Detection is line-based pattern matching, not full language parsing — it
+  won't catch multi-line statements or heavily obfuscated code.
+- "Commented-out code" detection is heuristic and may occasionally flag a
+  prose comment that happens to contain code-like punctuation.
 
 ## Release Notes
 
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+See [CHANGELOG.md](CHANGELOG.md).
