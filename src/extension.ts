@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { Logger } from './utils/Logger';
 import { ScanWorkspaceCommand } from './commands/ScanWorkspaceCommand';
 import { StatusBarService } from './services/StatusBarService';
-import { JavaScriptCodeActionProvider } from './providers/JavaScriptCodeActionProvider';
+import { CleanCodeCodeActionProvider } from './providers/CleanCodeCodeActionProvider';
 import { ListRulesCommand } from './commands/ListRulesCommand';
 import { IssueTreeDataProvider } from './views/IssueTreeDataProvider';
 import { IssueExplorerService } from './services/IssueExplorerService';
@@ -61,8 +61,8 @@ export function activate(context: vscode.ExtensionContext) {
 
 	context.subscriptions.push(
 		vscode.languages.registerCodeActionsProvider(
-			'javascript',
-			new JavaScriptCodeActionProvider()
+			'*',
+			new CleanCodeCodeActionProvider()
 		)
 	);
 

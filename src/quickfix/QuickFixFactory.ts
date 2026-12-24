@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { RuleCatalogService } from '../services/RuleCatalogService';
 
 export class QuickFixFactory {
 
@@ -7,60 +8,23 @@ export class QuickFixFactory {
         diagnostic: vscode.Diagnostic
     ): vscode.CodeAction | undefined {
 
-        switch (diagnostic.code) {
-
-            case 'JS001':
-
-                return this.createDeleteLineFix(
-                    document,
-                    diagnostic,
-                    'Remove console.log()'
-                );
-
-            case 'JS002':
-
-                return this.createDeleteLineFix(
-                    document,
-                    diagnostic,
-                    'Remove debugger'
-                );
-            
-            case 'JS003':
-
-                return this.createDeleteLineFix(
-                    document,
-                    diagnostic,
-                    'Remove alert()'
-                );
-            
-            case 'JS004':
-
-                return this.createDeleteLineFix(
-                    document,
-                    diagnostic,
-                    'Remove TODO comment'
-                );
-            
-            case 'JS005':
-
-                return this.createDeleteLineFix(
-                    document,
-                    diagnostic,
-                    'Remove FIXME comment'
-                );
-            
-            case 'JS006':
-
-                return this.createDeleteLineFix(
-                    document,
-                    diagnostic,
-                    'Remove commented-out code'
-                );
-
-            default:
-
-                return undefined;
+        if (typeof diagnostic.code !== 'string') {
+            return undefined;
         }
+
+        const rule = RuleCatalogService.getAllMetadata().find(
+            metadata => metadata.id === diagnostic.code
+        );
+
+        if (!rule) {
+            return undefined;
+        }
+
+        return this.createDeleteLineFix(
+            document,
+            diagnostic,
+            `Remove: ${rule.title}`
+        );
 
     }
 

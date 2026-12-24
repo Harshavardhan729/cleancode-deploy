@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { QuickFixFactory } from '../quickfix/QuickFixFactory';
 
-export class JavaScriptCodeActionProvider
+export class CleanCodeCodeActionProvider
     implements vscode.CodeActionProvider {
 
     public provideCodeActions(
