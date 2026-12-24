@@ -15,6 +15,13 @@ export const SupportedExtensions = [
 
     '.php',
 
+    '.cpp',
+    '.cxx',
+    '.cc',
+    '.c',
+    '.h',
+    '.hpp',
+
     '.html',
 
     '.css',
@@ -26,7 +33,10 @@ export const SupportedExtensions = [
     '.xml',
 
     '.yaml',
+    '.yml',
 
-    '.yml'
+    '.sql',
+
+    '.md'
 
 ];

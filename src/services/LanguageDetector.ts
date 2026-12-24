@@ -17,7 +17,11 @@ export class LanguageDetector {
         ['.cs', 'csharp'],
 
         ['.cpp', 'cpp'],
+        ['.cxx', 'cpp'],
+        ['.cc', 'cpp'],
+        ['.hpp', 'cpp'],
         ['.c', 'c'],
+        ['.h', 'c'],
 
         ['.go', 'go'],
 

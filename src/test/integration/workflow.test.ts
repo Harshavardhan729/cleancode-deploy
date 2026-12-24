@@ -72,6 +72,23 @@ suite('End-to-End Workflow Test Suite', () => {
 			'    // TODO: localize this message',
 			'}',
 			''
+		].join('\n'),
+
+		// Regression coverage: these extensions were missing from
+		// SupportedExtensions entirely, so FileFilterService silently
+		// skipped them before they ever reached the analyzer/fixer.
+		'dirty.sql': [
+			"PRINT 'debug value';",
+			'-- TODO: add an index here',
+			'SELECT * FROM users;'
+		].join('\n'),
+
+		'dirty.cpp': [
+			'void greet(const char* name) {',
+			'    printf("Greeting %s", name);',
+			'    // TODO: localize this message',
+			'}',
+			''
 		].join('\n')
 
 	};
@@ -191,6 +208,26 @@ suite('End-to-End Workflow Test Suite', () => {
 		assert.ok(
 			!updatedPy.includes('print('),
 			'expected print() to have been removed from dirty.py'
+		);
+
+		const sqlUri = vscode.Uri.joinPath(workspaceFolder!.uri, 'dirty.sql');
+		const updatedSql = Buffer.from(
+			await vscode.workspace.fs.readFile(sqlUri)
+		).toString('utf8');
+
+		assert.ok(
+			!updatedSql.includes('PRINT '),
+			'expected the PRINT statement to have been removed from dirty.sql'
+		);
+
+		const cppUri = vscode.Uri.joinPath(workspaceFolder!.uri, 'dirty.cpp');
+		const updatedCpp = Buffer.from(
+			await vscode.workspace.fs.readFile(cppUri)
+		).toString('utf8');
+
+		assert.ok(
+			!updatedCpp.includes('printf('),
+			'expected printf() to have been removed from dirty.cpp'
 		);
 
 		const backupFolder =

@@ -23,17 +23,37 @@ with backups you can roll back.
 
 | Rule | What it flags |
 | --- | --- |
-| Debug statements | `console.log`, `print()`, `System.out.println`, `Console.WriteLine`, `fmt.Println`, `echo`, `alert()` |
+| Debug statements | `console.log`, `print()`, `System.out.println`, `Console.WriteLine`, `fmt.Println`, `echo`, `printf()`, `PRINT`, `alert()` |
 | `debugger` statements | JavaScript/TypeScript `debugger;` |
-| `TODO` comments | Left-behind TODO markers |
-| `FIXME` comments | Left-behind FIXME markers |
-| Commented-out code | Comment lines that look like disabled code rather than prose |
+| `TODO` markers | Left-behind TODO markers |
+| `FIXME` markers | Left-behind FIXME markers |
+| Commented-out code/markup | Comment lines that look like disabled code or markup rather than prose |
+
+Not every rule applies to every language — a markup language like HTML has
+no "debug statement" concept, and strict JSON has no comment syntax at all,
+so those two rules are the full set for those languages.
 
 ### Supported languages
 
-Detection + auto-fix today: **JavaScript, TypeScript, Python, Java, C#, Go,
-PHP**. Auto-fix registries also exist for C/C++, HTML, CSS/SCSS, JSON, YAML,
-XML, SQL, and Markdown, covering formatting-style cleanups in those files.
+| Language | Debug statement | TODO / FIXME | Commented-out code |
+| --- | --- | --- | --- |
+| JavaScript / TypeScript | ✅ `console.log`, `alert()`, `debugger` | ✅ | ✅ |
+| Python | ✅ `print()` | ✅ | ✅ |
+| Java | ✅ `System.out.println` | ✅ | ✅ |
+| C# | ✅ `Console.WriteLine` | ✅ | ✅ |
+| Go | ✅ `fmt.Println` | ✅ | ✅ |
+| PHP | ✅ `echo` | ✅ | ✅ |
+| C / C++ | ✅ `printf()` | ✅ | ✅ |
+| SQL | ✅ `PRINT` | ✅ | ✅ |
+| HTML / XML / Markdown | — | ✅ | ✅ (commented-out markup) |
+| CSS / SCSS | — | ✅ | ✅ |
+| YAML | — | ✅ | ✅ |
+| JSON | — | ✅ | — (no comment syntax to detect) |
+
+JSON's TODO/FIXME fixes default to the `Review` severity rather than `Safe`
+— unlike every other format here, JSON has no comment syntax, so a line
+containing `TODO` is always real structural data, and removing it is
+riskier than removing an actual comment line.
 
 ## Commands
 

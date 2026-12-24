@@ -5,22 +5,51 @@ import { JavaRuleRegistry } from '../../rules/registry/JavaRuleRegistry';
 import { CSharpRuleRegistry } from '../../rules/registry/CSharpRuleRegistry';
 import { GoRuleRegistry } from '../../rules/registry/GoRuleRegistry';
 import { PhpRuleRegistry } from '../../rules/registry/PhpRuleRegistry';
+import { CppRuleRegistry } from '../../rules/registry/CppRuleRegistry';
+import { CssRuleRegistry } from '../../rules/registry/CssRuleRegistry';
+import { HtmlRuleRegistry } from '../../rules/registry/HtmlRuleRegistry';
+import { XmlRuleRegistry } from '../../rules/registry/XmlRuleRegistry';
+import { JsonRuleRegistry } from '../../rules/registry/JsonRuleRegistry';
+import { YamlRuleRegistry } from '../../rules/registry/YamlRuleRegistry';
+import { SqlRuleRegistry } from '../../rules/registry/SqlRuleRegistry';
+import { MarkdownRuleRegistry } from '../../rules/registry/MarkdownRuleRegistry';
 
 suite('Rule Registries Test Suite', () => {
 
-	test('each new language registry returns its four default-enabled rules', () => {
+	test('each language registry returns its expected set of unique, correctly-prefixed, default-enabled rules', () => {
 
-		const registries: Array<{ prefix: string; rules: { id: string }[] }> = [
-			{ prefix: 'PY', rules: PythonRuleRegistry.getRules() },
-			{ prefix: 'JV', rules: JavaRuleRegistry.getRules() },
-			{ prefix: 'CS', rules: CSharpRuleRegistry.getRules() },
-			{ prefix: 'GO', rules: GoRuleRegistry.getRules() },
-			{ prefix: 'PHP', rules: PhpRuleRegistry.getRules() }
+		const registries: Array<{
+			prefix: string;
+			expectedCount: number;
+			rules: { id: string }[];
+		}> = [
+			// languages with a debug statement + TODO + FIXME + commented code
+			{ prefix: 'PY', expectedCount: 4, rules: PythonRuleRegistry.getRules() },
+			{ prefix: 'JV', expectedCount: 4, rules: JavaRuleRegistry.getRules() },
+			{ prefix: 'CS0', expectedCount: 4, rules: CSharpRuleRegistry.getRules() },
+			{ prefix: 'GO', expectedCount: 4, rules: GoRuleRegistry.getRules() },
+			{ prefix: 'PHP', expectedCount: 4, rules: PhpRuleRegistry.getRules() },
+			{ prefix: 'CPP', expectedCount: 4, rules: CppRuleRegistry.getRules() },
+			{ prefix: 'SQL', expectedCount: 4, rules: SqlRuleRegistry.getRules() },
+
+			// comment-only languages: TODO + FIXME + commented code, no debug statement
+			{ prefix: 'CSS', expectedCount: 3, rules: CssRuleRegistry.getRules() },
+			{ prefix: 'HTML', expectedCount: 3, rules: HtmlRuleRegistry.getRules() },
+			{ prefix: 'XML', expectedCount: 3, rules: XmlRuleRegistry.getRules() },
+			{ prefix: 'YAML', expectedCount: 3, rules: YamlRuleRegistry.getRules() },
+			{ prefix: 'MD', expectedCount: 3, rules: MarkdownRuleRegistry.getRules() },
+
+			// JSON has no comment syntax, so only TODO/FIXME text markers apply
+			{ prefix: 'JSON', expectedCount: 2, rules: JsonRuleRegistry.getRules() }
 		];
 
-		for (const { prefix, rules } of registries) {
+		for (const { prefix, expectedCount, rules } of registries) {
 
-			assert.strictEqual(rules.length, 4);
+			assert.strictEqual(
+				rules.length,
+				expectedCount,
+				`expected ${expectedCount} rules for prefix ${prefix}, got ${rules.length}`
+			);
 
 			for (const rule of rules) {
 				assert.ok(
