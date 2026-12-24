@@ -3,6 +3,7 @@
   "displayName": "cleancode-deploy",
   "description": "Universal deployment cleanup extension for all programming languages and tools.",
   "version": "0.0.1",
+  "publisher": "harshavardhan729",
   "icon": "resources/icon.png",
   "license": "MIT",
   "repository": {
